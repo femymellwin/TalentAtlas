@@ -17,3 +17,5 @@ Verification performed during the separate VM deployment preparation on 12 Decem
 - The computer-use browser host was unavailable, so a normal-browser visual/E2E check could not be completed. Public-origin HTTP checks and the isolated prefix tests passed. Real-user password-change/MFA interaction still needs user validation.
 
 No claim is made that these tests establish a complete production audit. Full HTTPS browser account/password/MFA and document flows, restore testing, and final incremental reconciliation remain necessary before retiring the old application. Semantic vector search is PostgreSQL-only and is not enabled on MySQL. Optional AI has not been deployed.
+
+External workstation verification: Zscaler intercepted requests to both TalentAtlas and the legacy login with HTTP 403, stating the Miscellaneous or Unknown category is not allowed. This was a network-filter response, not the Apache/FastAPI response. VM-origin HTTPS checks passed; browser access on that network requires the domain classification to be allowed.
