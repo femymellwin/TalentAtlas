@@ -1,3 +1,11 @@
+## 2.2.0 Workspace UI
+
+- HelpNivo-inspired navigation and styling with a talent-focused search dashboard.
+- Compact candidate lists with availability and consistent profile styling.
+- Global talent search and corrected prefixed candidate navigation.
+- Removed the visible evaluation banner; data and authentication behavior are retained.
+- Isolated local synthetic-data preview for future UI reviews.
+
 ## 2.1.0 MySQL evaluation
 
 - Independent MySQL deployment, prefix-aware HTTPS UI, and isolated runtime services.

@@ -24,3 +24,5 @@ test-results/
 *.tar.gz
 legacy-export*
 reconciliation*.json
+
+.local-preview/

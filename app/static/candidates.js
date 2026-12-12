@@ -23,11 +23,11 @@ export async function explorer(){
  $('#sort').addEventListener('change',async()=>{state.filters.sort=$('#sort').value;state.filters.page=1;await loadResults().catch(e=>toast(e.message,true));});
  await loadResults();
 }
-let tableView=false,currentItems=[],resultTotal=0;
+let tableView=true,currentItems=[],resultTotal=0;
 export async function loadResults(){
  const target=$('#results');if(!target)return;target.innerHTML='<div class="loading-screen" style="height:220px"><span class="spinner"></span></div>';
  const f=compact({...state.filters,page_size:20});const data=await api('/candidates?'+queryString(f));currentItems=data.items;resultTotal=data.total;
- history.replaceState(null,'','/candidates'+(queryString(compact(state.filters))?'?'+queryString(compact(state.filters)):''));
+ history.replaceState(null,'',window.atlasPath('/candidates')+(queryString(compact(state.filters))?'?'+queryString(compact(state.filters)):''));
  $('#result-count').innerHTML=`${fmt(data.total)} candidates <span>&middot; ${data.duration_ms} ms</span>`;
  renderResults();
  const chips=Object.entries(state.filters).filter(([k,v])=>!['page','page_size','sort'].includes(k)&&v!==null&&v!==''&&v!==undefined&&(!Array.isArray(v)||v.length));
