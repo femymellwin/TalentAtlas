@@ -35,3 +35,16 @@ def test_prefixed_login_and_assets(client):
   assert r.status_code==303 and r.headers['location']=='/talentatlas/login'
  finally:
   object.__setattr__(settings,'root_path',old);app.root_path=old_app
+
+
+def test_restored_archived_resume_is_processed(logged):
+ from conftest import create
+ from app.worker import run_once
+ c=create(logged)
+ result=logged.post(f"/api/candidates/{c['id']}/resumes",files={'file':('archive.txt',b'Preserved archived resume','text/plain')})
+ rid=result.json()['resume']['id']
+ assert logged.post(f"/api/candidates/{c['id']}/archive").status_code==200
+ assert run_once()
+ assert logged.post(f"/api/candidates/{c['id']}/restore").status_code==200
+ assert run_once()
+ assert logged.get(f"/api/resumes/{rid}/text").json()['status']=='ready'

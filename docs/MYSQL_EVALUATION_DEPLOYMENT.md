@@ -27,7 +27,7 @@ Active resume bytes are COPIED into the new database after SHA-256 verification;
 
 Legacy zero dates become unknown dates in the new UI, with original values retained. Legacy status codes remain selectable. Unconfirmed salary units are not invented: original CTC values are visible separately. Notes retain original categories as a prefix, and status-history rows are also displayed as notes. All source fields remain in the archive. Nonempty source client/submission tables cause the current importer to stop rather than silently omit their mapping.
 
-The importer queues antivirus scanning and extraction. Downloads remain quarantined until scanning succeeds. Legacy binary DOC files may scan successfully but require manual conversion for text extraction. MySQL uses bounded parameterized keyword matching rather than PostgreSQL ranking; pgvector semantic search is unavailable on MySQL. AI is disabled by default. Geography is explicitly reduced for this evaluation; the UI labels its coverage.
+The importer queues antivirus scanning and extraction. Downloads remain quarantined until scanning succeeds. Files attached to archived candidates are retained without processing; restoring a candidate requeues pending scans. Legacy binary DOC files may scan successfully but require manual conversion for text extraction. MySQL uses bounded parameterized keyword matching rather than PostgreSQL ranking; pgvector semantic search is unavailable on MySQL. AI is disabled by default. Geography is explicitly reduced for this evaluation; the UI labels its coverage.
 
 ## Runtime access and launch
 

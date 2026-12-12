@@ -98,8 +98,15 @@ def archive_candidate(cid: int, user: User = Depends(admin), db: Session = Depen
 @router.post("/candidates/{cid}/restore")
 def restore_candidate(cid: int, user: User = Depends(admin), db: Session = Depends(get_db)):
     c = get_candidate(db, cid, True)
+    was_archived = c.archived_at is not None
     c.archived_at = None
     c.row_version += 1
+    if was_archived:
+        # Archived imports are deliberately not processed by the worker. Restore
+        # must requeue pending files so their quarantine can clear after scanning.
+        for resume in db.scalars(select(Resume).where(Resume.candidate_id == cid, Resume.scan_status == "pending")):
+            db.add(WorkItem(kind="parse_resume", payload={"resume_id": resume.id},
+                            dedupe_key=f"restore-parse:{resume.id}:{c.row_version}"))
     audit(db, user.id, "candidate.restored", "candidate", cid)
     db.commit()
     return {"ok": True}
