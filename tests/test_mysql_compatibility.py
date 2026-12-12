@@ -13,6 +13,7 @@ def test_legacy_bcrypt_verification():
 def test_mysql_document_capacity_and_partial_index():
  sql=str(CreateTable(Resume.__table__).compile(dialect=mysql.dialect()))
  assert 'LONGBLOB' in sql and 'LONGTEXT' in sql
+ assert 'utf8mb4' in sql and 'InnoDB' in sql
  index=next(i for i in Resume.__table__.indexes if i.name=='one_primary_resume')
  assert index._ddl_if is not None
 

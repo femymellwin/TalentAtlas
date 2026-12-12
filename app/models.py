@@ -375,3 +375,8 @@ class LegacyMapping(Base):
     old_id: Mapped[str] = mapped_column(String(100))
     new_id: Mapped[int] = mapped_column(Integer)
     __table_args__ = (UniqueConstraint("entity", "old_id", name="one_legacy_mapping"),)
+
+# Keep Unicode geography/resume metadata intact even on MySQL installations
+# whose database default is latin1. New tables never inherit that default.
+for _table in Base.metadata.tables.values():
+    _table.dialect_options['mysql'].update(charset='utf8mb4', collate='utf8mb4_unicode_ci', engine='InnoDB')
