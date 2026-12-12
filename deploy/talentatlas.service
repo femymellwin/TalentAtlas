@@ -8,7 +8,7 @@ Group=talentatlas
 WorkingDirectory=/mnt/data/talentatlas/app
 EnvironmentFile=/mnt/data/talentatlas/.env
 Environment=PYTHONDONTWRITEBYTECODE=1
-ExecStart=/mnt/data/talentatlas/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010 --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log
+ExecStart=/mnt/data/talentatlas/venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8010 --root-path /talentatlas --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-access-log
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true

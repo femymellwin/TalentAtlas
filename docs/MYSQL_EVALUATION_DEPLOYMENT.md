@@ -29,9 +29,9 @@ Legacy zero dates become unknown dates in the new UI, with original values retai
 
 The importer queues antivirus scanning and extraction. Downloads remain quarantined until scanning succeeds. Legacy binary DOC files may scan successfully but require manual conversion for text extraction. MySQL uses bounded parameterized keyword matching rather than PostgreSQL ranking; pgvector semantic search is unavailable on MySQL. AI is disabled by default. Geography is explicitly reduced for this evaluation; the UI labels its coverage.
 
-## Final access step
+## Runtime access and launch
 
-The supplied source account can create databases/users but does not have GRANT OPTION. A MySQL administrator must run `deploy/grant-runtime-access.sql` once. No administrator password is stored in the application. The on-VM bridge reads the existing config only for initialization/import/disposable tests, passes credentials in process memory, and never serves HTTP with that connection.
+The supplied source account can create databases/users but does not have GRANT OPTION. A MySQL administrator applied `deploy/grant-runtime-access.sql` for this deployment. Reprovisioned installations need that scoped grant once. No administrator password is stored in the application. The on-VM bridge reads the existing config only for initialization/import/disposable tests, passes credentials in process memory, and never serves HTTP with that connection.
 
 After the grant, run as the VM operator:
 

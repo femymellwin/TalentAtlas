@@ -10,6 +10,9 @@ Verification performed during the separate VM deployment preparation on 12 Decem
 - Twelve duplicate-email groups are preserved without merges. Zero dates and oversized skill descriptions are handled without overwriting source values.
 - All original source table rows retained in target `legacy_source_rows`; the legacy source was read under a consistent snapshot.
 - ClamAV localhost INSTREAM check returned `stream: OK` for harmless bytes. Actual imported documents remain quarantined until their scans succeed.
-- The existing Apache service remains active. Backend and public browser workflow checks are pending the scoped runtime database grant and deployment completion.
+- Deployment completed after the administrator applied the scoped DML grant. Public HTTPS readiness/login/JavaScript/CSS routes return 200; protected candidate API returns 401; protected HTML redirects to the prefixed login. Secure HttpOnly cookies are scoped to `/talentatlas/`.
+- The runtime account is denied SELECT access to the legacy database. Existing Apache and both new systemd services are active; the original PHP login returns 200.
+- Imported-document scanning and extraction run in the background. Initial live checks confirmed clean/ready documents progressing through the queue.
+- The computer-use browser host was unavailable, so a normal-browser visual/E2E check could not be completed. Public-origin HTTP checks and the isolated prefix tests passed. Real-user password-change/MFA interaction still needs user validation.
 
 No claim is made that these tests establish a complete production audit. Full HTTPS browser account/password/MFA and document flows, restore testing, and final incremental reconciliation remain necessary before retiring the old application. Semantic vector search is PostgreSQL-only and is not enabled on MySQL. Optional AI has not been deployed.
