@@ -1,0 +1,22 @@
+[Unit]
+Description=TalentAtlas isolated document worker
+After=network-online.target
+Wants=network-online.target
+[Service]
+User=talentatlas
+Group=talentatlas
+WorkingDirectory=/mnt/data/talentatlas/app
+EnvironmentFile=/mnt/data/talentatlas/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/mnt/data/talentatlas/venv/bin/python -m app.worker
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+InaccessiblePaths=/var/www
+MemoryMax=1300M
+UMask=0077
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,2 @@
+# Only required for the optional read-only MySQL inventory/export utility.
+PyMySQL[rsa]==1.2.3

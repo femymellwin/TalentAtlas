@@ -1,0 +1,9 @@
+[Unit]
+Description=Talent Atlas database housekeeping
+Requires=docker.service
+After=docker.service
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/talent-atlas
+ExecStart=/usr/bin/docker compose exec -T app python -m app.cli maintenance
+User=root

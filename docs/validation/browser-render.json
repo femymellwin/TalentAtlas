@@ -1,0 +1,59 @@
+{
+  "method": "Chromium set_content with real local API proxy; normal navigation blocked by sandbox policy",
+  "results": [
+    {
+      "path": "/",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/candidates",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/candidates/1",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/candidates/new",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/intake",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/analytics",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/jobs",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/pools",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/admin",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "path": "/security",
+      "passed": true,
+      "text": ""
+    },
+    {
+      "mobile_horizontal_overflow": false
+    }
+  ],
+  "errors": []
+}

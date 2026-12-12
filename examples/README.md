@@ -1,0 +1,1 @@
+The synthetic CSV contains an invented demonstration profile and no resume attachment. It is not real candidate data. Never load demonstration rows into a production workspace. The template contains only headers.

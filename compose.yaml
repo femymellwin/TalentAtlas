@@ -1,0 +1,128 @@
+name: talent-atlas
+x-app-environment: &app-environment
+  APP_ENV: ${APP_ENV:?Run scripts/configure.py first}
+  BASE_URL: ${BASE_URL:?Configure BASE_URL}
+  ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Configure ALLOWED_HOSTS}
+  SECRET_KEY: ${SECRET_KEY:?Generate secrets}
+  ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Generate secrets}
+  METRICS_TOKEN: ${METRICS_TOKEN:?Generate secrets}
+  POSTGRES_HOST: db
+  POSTGRES_DB: talent_atlas
+  POSTGRES_USER: atlas_app
+  POSTGRES_PASSWORD: ${PG_APP_PASSWORD:?Generate secrets}
+  REQUIRE_ADMIN_MFA: ${REQUIRE_ADMIN_MFA:-true}
+  MALWARE_SCAN_REQUIRED: ${MALWARE_SCAN_REQUIRED:-true}
+  CLAMAV_HOST: clamav
+  CLAMAV_PORT: "3310"
+  OLLAMA_URL: ${OLLAMA_URL:-http://ollama:11434}
+x-app: &app
+  image: talent-atlas:2.0.0
+  build: .
+  environment: *app-environment
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=536870912,mode=1777
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  mem_limit: 2g
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:0.8.7-pg17-bookworm}
+    environment:
+      POSTGRES_USER: atlas_root
+      POSTGRES_DB: talent_atlas
+      POSTGRES_PASSWORD: ${PG_ROOT_PASSWORD:?Generate secrets}
+      PG_OWNER_PASSWORD: ${PG_OWNER_PASSWORD:?Generate secrets}
+      PG_APP_PASSWORD: ${PG_APP_PASSWORD:?Generate secrets}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-atlas.sh:ro
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U atlas_root -d talent_atlas"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+    mem_limit: 3g
+    shm_size: 256mb
+  initialize:
+    <<: *app
+    environment:
+      <<: *app-environment
+      POSTGRES_USER: atlas_owner
+      POSTGRES_PASSWORD: ${PG_OWNER_PASSWORD:?Generate secrets}
+      GEO_MODE: ${GEO_MODE:-full}
+    command: [python, -m, app.initialize]
+    depends_on:
+      db: {condition: service_healthy}
+    volumes:
+      - ./data/geography:/geography:ro
+    restart: "no"
+  app:
+    <<: *app
+    command: [sh, -c, 'exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2 --no-access-log --proxy-headers --forwarded-allow-ips="${GATEWAY_IP:-172.30.77.10}"']
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=5)"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+  worker:
+    <<: *app
+    command: [python, -m, app.worker]
+    depends_on:
+      initialize: {condition: service_completed_successfully}
+      clamav: {condition: service_healthy}
+  gateway:
+    image: ${CADDY_IMAGE:-caddy:2.11.7-alpine}
+    environment:
+      CADDY_SITE: ${CADDY_SITE:?Configure the site address}
+      TLS_EMAIL: ${TLS_EMAIL:?Configure the TLS contact}
+    ports:
+      - "${BIND_IP:-127.0.0.1}:${HTTP_PORT:-8080}:80"
+      - "${BIND_IP:-127.0.0.1}:${HTTPS_PORT:-8443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      default:
+        ipv4_address: ${GATEWAY_IP:-172.30.77.10}
+    depends_on:
+      app: {condition: service_healthy}
+    restart: unless-stopped
+    mem_limit: 256m
+  clamav:
+    image: ${CLAMAV_IMAGE:-clamav/clamav:1.4}
+    volumes:
+      - clamav_data:/var/lib/clamav
+    restart: unless-stopped
+    mem_limit: 2g
+    # Use the official image's clamdcheck.sh health check. First signature download can take minutes.
+  ollama:
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.4}
+    profiles: [ai]
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    mem_limit: 10g
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${ATLAS_SUBNET:-172.30.77.0/24}
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:
+  clamav_data:
+  ollama_data:

@@ -1,0 +1,12 @@
+{
+    email {$TLS_EMAIL}
+    admin off
+}
+{$CADDY_SITE} {
+    encode zstd gzip
+    request_body {
+        max_size 56MB
+    }
+    # No access log by default: candidate search URLs may contain personal information.
+    reverse_proxy app:8000
+}

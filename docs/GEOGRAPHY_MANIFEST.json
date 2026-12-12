@@ -1,0 +1,12 @@
+{
+  "level": "starter",
+  "country_source": "pycountry 24.6.1 / ISO 3166",
+  "region_source": "pycountry 24.6.1; explicit 36-region India reference",
+  "city_source": "Curated recruitment-city starter list; not an exhaustive gazetteer",
+  "india_regions": 36,
+  "india_cities": 269,
+  "countries": 249,
+  "regions": 5046,
+  "cities": 313,
+  "full_geography_loaded": false
+}
